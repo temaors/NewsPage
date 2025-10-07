@@ -1,0 +1,29 @@
+﻿@model IEnumerable<PRAS.Web.Models.News>
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="pb-3 d-flex justify-content-between align-items-center">
+    <h2 class="m-0">@Localizer["Latest News"]</h2>
+    <a class="btn btn-link" asp-controller="News" asp-action="Index">@Localizer["All news"]</a>
+    
+</div>
+
+<div class="row g-3">
+@foreach (var item in Model)
+{
+    <div class="col-12 col-md-4">
+        <div class="card h-100">
+            @if (!string.IsNullOrEmpty(item.ImagePath))
+            {
+                <img src="@item.ImagePath" class="card-img-top" alt="@item.Title" />
+            }
+            <div class="card-body">
+                <h5 class="card-title">@item.Title</h5>
+                <p class="card-text text-muted">@item.Subtitle</p>
+                <a class="btn btn-outline-secondary" asp-controller="News" asp-action="Details" asp-route-id="@item.Id">@Localizer["Open"]</a>
+            </div>
+        </div>
+    </div>
+}
+</div>

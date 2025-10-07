@@ -1,0 +1,54 @@
+@model IEnumerable<PRAS.Web.Models.News>
+@{
+    ViewData["Title"] = Localizer["News"];
+    var page = (int)(ViewData["Page"] ?? 1);
+    var pageSize = (int)(ViewData["PageSize"] ?? 10);
+    var total = (int)(ViewData["Total"] ?? 0);
+}
+
+<h1>@ViewData["Title"]</h1>
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <p>
+        <a class="btn btn-primary" asp-action="Create">@Localizer["Create"]</a>
+    </p>
+}
+
+<div id="news-list" class="row g-3">
+    @await Html.PartialAsync("_NewsListItems", Model)
+</div>
+
+@if (page * pageSize < total)
+{
+    <div class="text-center mt-3">
+        <button id="load-more" class="btn btn-secondary">@Localizer["Load more"]</button>
+    </div>
+}
+
+<script>
+    (function() {
+        let page = @(page);
+        const pageSize = @(pageSize);
+        const total = @(total);
+        const loadMoreBtn = document.getElementById('load-more');
+        const list = document.getElementById('news-list');
+        if (!loadMoreBtn) return;
+
+        loadMoreBtn.addEventListener('click', async () => {
+            page += 1;
+            const resp = await fetch(`@Url.Action("Load", "News")?page=${page}&pageSize=${pageSize}`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+            const html = await resp.text();
+            const temp = document.createElement('div');
+            temp.innerHTML = html;
+            const items = temp.children;
+            Array.from(items).forEach(el => list.appendChild(el));
+            const hasMore = resp.headers.get('X-Has-More') === 'true';
+            if (!hasMore) {
+                loadMoreBtn.remove();
+            }
+        });
+    })();
+</script>
+
+
